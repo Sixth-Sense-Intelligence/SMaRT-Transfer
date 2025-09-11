@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMaRT Transfer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .logo::before {
+            content: "⇄";
+            font-size: 2rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator::before {
+            content: "●";
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .nav-tabs {
+            background: white;
+            padding: 0 2rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .tab-list {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .tab {
+            padding: 1rem 0;
+            color: #6b7280;
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .tab:hover {
+            color: #2563eb;
+        }
+
+        .main-content {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            opacity: 0.7;
+        }
+
+        .metric {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 0.5rem 0;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .transfer-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .transfer-item {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        .transfer-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .transfer-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .transfer-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .db-icon {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .file-icon {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .transfer-details h4 {
+            margin-bottom: 0.25rem;
+            color: #1f2937;
+        }
+
+        .transfer-details p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-scheduled {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .form-container {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1);
+        }
+
+        .connection-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .connection-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid #2563eb;
+        }
+
+        .connection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .connection-type {
+            background: #f3f4f6;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .logs-container {
+            background: #1f2937;
+            color: #f9fafb;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+        }
+
+        .log-info { color: #3b82f6; }
+        .log-success { color: #10b981; }
+        .log-warning { color: #f59e0b; }
+        .log-error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">SMaRT Transfer</div>
+        <div class="status-indicator">Service Running</div>
+    </div>
+
+    <nav class="nav-tabs">
+        <div class="tab-list">
+            <a href="#" class="tab active" onclick="showPage('dashboard')">Dashboard</a>
+            <a href="#" class="tab" onclick="showPage('transfers')">Transfer Jobs</a>
+            <a href="#" class="tab" onclick="showPage('connections')">Connections</a>
+            <a href="#" class="tab" onclick="showPage('logs')">Logs</a>
+            <a href="#" class="tab" onclick="showPage('settings')">Settings</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Active Transfers</div>
+                            <div class="metric">12</div>
+                            <div class="metric-label">Currently running</div>
+                        </div>
+                        <div class="card-icon">⚡</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Files Transferred Today</div>
+                            <div class="metric">847</div>
+                            <div class="metric-label">Total: 2.3 GB</div>
+                        </div>
+                        <div class="card-icon">📁</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Recent Transfer Activity</div>
+                <div class="transfer-list">
+                    <div class="transfer-item">
+                        <div class="transfer-info">
+                            <div class="transfer-icon db-icon">🗄️</div>
+                            <div class="transfer-details">
+                                <h4>Daily Revenue</h4>
+                                <p>PostgreSQL → SFTP • Last run: 2 minutes ago</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-active">Running</span>
+                    </div>
+
+                    <div class="transfer-item">
+                        <div class="transfer-info">
+                            <div class="transfer-icon file-icon">📄</div>
+                            <div class="transfer-details">
+                                <h4>MOA Monthly</h4>
+                                <p>File System → SFTP • Next run: in 6 hours</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-scheduled">Scheduled</span>
+                    </div>
+
+                    <div class="transfer-item">
+                        <div class="transfer-info">
+                            <div class="transfer-icon db-icon">🗄️</div>
+                            <div class="transfer-details">
+                                <h4>Hospital Encounter</h4>
+                                <p>PostgreSQL → SFTP • Last run: 1 hour ago</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-error">Failed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transfer Jobs Page -->
+        <div id="transfers" class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Transfer Jobs</div>
+                    <button class="btn btn-primary" onclick="showNewTransferForm()">
+                        <span style="color: white;">+</span> New Transfer Job
+                    </button>
+                </div>
+                
+                <div class="transfer-list">
+                    <div class="transfer-item">
+                        <div class="transfer-info">
+                            <div class="transfer-icon db-icon">🗄️</div>
+                            <div class="transfer-details">
+                                <h4>Daily Revenue Export</h4>
+                                <p>Schedule: Daily at 02:00 AM • Source: revenue_db.daily_reports</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-secondary">Edit</button>
+                            <button class="btn btn-primary">Run Now</button>
+                        </div>
+                    </div>
+
+                    <div class="transfer-item">
+                        <div class="transfer-info">
+                            <div class="transfer-icon file-icon">📄</div>
+                            <div class="transfer-details">
+                                <h4>MOA Monthly</h4>
+                                <p>Schedule: Monthly on 1st • Source: /data/moa/monthly/*.csv</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-secondary">Edit</button>
+                            <button class="btn btn-primary">Run Now</button>
+                        </div>
+                    </div>
+
+                    <div class="transfer-item">
+                        <div class="transfer-info">
+                            <div class="transfer-icon db-icon">🗄️</div>
+                            <div class="transfer-details">
+                                <h4>Hospital Encounter</h4>
+                                <p>Schedule: Watch for changes • Source: hospital_db.encounters</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-secondary">Edit</button>
+                            <button class="btn btn-primary">Run Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Transfer Form -->
+            <div id="newTransferForm" class="form-container">
+                <h3 style="margin-bottom: 1.5rem;">Create New Transfer Job</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Job Name</label>
+                    <input type="text" class="form-input" placeholder="Enter job name">
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Source Connection</label>
+                        <select class="form-select" id="sourceConnectionSelect">
+                            <option value="">Select source connection...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Destination Connection</label>
+                        <select class="form-select" id="destinationConnectionSelect">
+                            <option value="">Select destination connection...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">File Name Pattern</label>
+                    <input type="text" class="form-input" placeholder="e.g., sales_report_{YYYY-MM-DD}.csv">
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Schedule Type</label>
+                        <select class="form-select">
+                            <option>Daily</option>
+                            <option>Weekly</option>
+                            <option>Monthly</option>
+                            <option>Watch for changes</option>
+                            <option>Manual only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Run Time</label>
+                        <input type="time" class="form-input" value="02:00">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn btn-primary">Create Transfer Job</button>
+                    <button class="btn btn-secondary" onclick="hideNewTransferForm()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connections Page -->
+        <div id="connections" class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Data Source Connections</div>
+                    <button class="btn btn-primary">
+                        <span style="color: white;">+</span> Add Connection
+                    </button>
+                </div>
+                
+                <div class="connection-cards">
+                    <div class="connection-card">
+                        <div class="connection-header">
+                            <h4>Production Database</h4>
+                            <span class="connection-type">PostgreSQL</span>
+                        </div>
+                        <p><strong>Host:</strong> prod-db.company.com</p>
+                        <p><strong>Database:</strong> sales_analytics</p>
+                        <p><strong>Status:</strong> <span style="color: #10b981;">Connected</span></p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-secondary">Test Connection</button>
+                            <button class="btn btn-secondary">Edit</button>
+                        </div>
+                    </div>
+
+                    <div class="connection-card">
+                        <div class="connection-header">
+                            <h4>SFTP Destination</h4>
+                            <span class="connection-type">SFTP</span>
+                        </div>
+                        <p><strong>Host:</strong> sftp.sixthsense.com</p>
+                        <p><strong>Path:</strong> /uploads/carson-valley/</p>
+                        <p><strong>Status:</strong> <span style="color: #10b981;">Connected</span></p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-secondary">Test Connection</button>
+                            <button class="btn btn-secondary">Edit</button>
+                        </div>
+                    </div>
+
+                    <div class="connection-card">
+                        <div class="connection-header">
+                            <h4>Log Files Directory</h4>
+                            <span class="connection-type">File System</span>
+                        </div>
+                        <p><strong>Path:</strong> /var/logs/application/</p>
+                        <p><strong>Pattern:</strong> *.log</p>
+                        <p><strong>Status:</strong> <span style="color: #10b981;">Accessible</span></p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-secondary">Test Path</button>
+                            <button class="btn btn-secondary">Edit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Page -->
+        <div id="logs" class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">System Logs</div>
+                    <div>
+                        <button class="btn btn-secondary">Clear Logs</button>
+                        <button class="btn btn-primary">Download Logs</button>
+                    </div>
+                </div>
+                
+                <div class="logs-container" id="logsContainer">
+                    <div class="log-entry log-info">[2025-08-04 14:32:15] INFO: SMaRT Transfer service started successfully</div>
+                    <div class="log-entry log-success">[2025-08-04 14:30:22] SUCCESS: Transfer job 'Daily Sales Export' completed - 1,247 records transferred</div>
+                    <div class="log-entry log-info">[2025-08-04 14:30:18] INFO: Connecting to SFTP server sftp.sixthsense.com</div>
+                    <div class="log-entry log-info">[2025-08-04 14:30:15] INFO: Starting transfer job 'Daily Sales Export'</div>
+                    <div class="log-entry log-warning">[2025-08-04 14:25:43] WARNING: File /var/logs/app/app.log has grown to 100MB, consider rotation</div>
+                    <div class="log-entry log-success">[2025-08-04 13:45:12] SUCCESS: Transfer job 'Customer Reports' completed - 8,932 records transferred</div>
+                    <div class="log-entry log-error">[2025-08-04 13:15:33] ERROR: Transfer job 'Backup Logs' failed - Connection timeout to SFTP server</div>
+                    <div class="log-entry log-info">[2025-08-04 13:15:30] INFO: Starting transfer job 'Backup Logs'</div>
+                    <div class="log-entry log-info">[2025-08-04 12:00:01] INFO: Scheduled maintenance window started</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings" class="page-content">
+            <div class="card">
+                <div class="card-title">Application Settings</div>
+                
+                <div class="form-group">
+                    <label class="form-label">Service Port</label>
+                    <input type="number" class="form-input" value="9876">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Log Level</label>
+                    <select class="form-select">
+                        <option>INFO</option>
+                        <option>DEBUG</option>
+                        <option>WARNING</option>
+                        <option>ERROR</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Max Concurrent Transfers</label>
+                    <input type="number" class="form-input" value="5">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Transfer Timeout (minutes)</label>
+                    <input type="number" class="form-input" value="30">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Retry Attempts</label>
+                    <input type="number" class="form-input" value="3">
+                </div>
+
+                <button class="btn btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-action" onclick="showNewTransferForm()">+</div>
+
+    <script>
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function showNewTransferForm() {
+            document.getElementById('newTransferForm').classList.add('active');
+            // Switch to transfers page if not already there
+            showPage('transfers');
+        }
+
+        function hideNewTransferForm() {
+            document.getElementById('newTransferForm').classList.remove('active');
+        }
+
+        // Simulate real-time log updates
+        setInterval(() => {
+            const logsContainer = document.getElementById('logsContainer');
+            const logTypes = ['info', 'success', 'warning'];
+            const randomType = logTypes[Math.floor(Math.random() * logTypes.length)];
+            const timestamp = new Date().toISOString().replace('T', ' ').substr(0, 19);
+            
+            const messages = [
+                'File transfer completed successfully',
+                'Checking for new files in watch directory',
+                'Connection to database established',
+                'Transfer queue processed',
+                'Scheduled job executed'
+            ];
+            
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${randomType}`;
+            logEntry.textContent = `[${timestamp}] ${randomType.toUpperCase()}: ${randomMessage}`;
+            
+            logsContainer.appendChild(logEntry);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+            
+            // Keep only last 50 log entries
+            while (logsContainer.children.length > 50) {
+                logsContainer.removeChild(logsContainer.firstChild);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{1420C904-ADE1-424E-BE53-66D3764F400B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SMaRTTransfer.CLI", "src\SMaRTTransfer.CLI\SMaRTTransfer.CLI.csproj", "{95CF1107-2170-46DB-9534-BB1C45978445}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SMaRTTransfer.Core", "src\SMaRTTransfer.Core\SMaRTTransfer.Core.csproj", "{63F67089-8E8A-4EC9-9ABA-472DA8214A7F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SMaRTTransfer.Data", "src\SMaRTTransfer.Data\SMaRTTransfer.Data.csproj", "{B4FADFDF-70CF-4A58-BBB7-06C7D701C87E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SMaRTTransfer.Web", "src\SMaRTTransfer.Web\SMaRTTransfer.Web.csproj", "{148F6ADC-05C8-4E67-8A5A-E4CEB0522592}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SMaRTTransfer.Tests", "src\SMaRTTransfer.Tests\SMaRTTransfer.Tests.csproj", "{44945501-ED86-4DC9-BAAB-D3CAFE6790CD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{95CF1107-2170-46DB-9534-BB1C45978445}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95CF1107-2170-46DB-9534-BB1C45978445}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95CF1107-2170-46DB-9534-BB1C45978445}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95CF1107-2170-46DB-9534-BB1C45978445}.Release|Any CPU.Build.0 = Release|Any CPU
+		{63F67089-8E8A-4EC9-9ABA-472DA8214A7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{63F67089-8E8A-4EC9-9ABA-472DA8214A7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{63F67089-8E8A-4EC9-9ABA-472DA8214A7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{63F67089-8E8A-4EC9-9ABA-472DA8214A7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4FADFDF-70CF-4A58-BBB7-06C7D701C87E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4FADFDF-70CF-4A58-BBB7-06C7D701C87E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4FADFDF-70CF-4A58-BBB7-06C7D701C87E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4FADFDF-70CF-4A58-BBB7-06C7D701C87E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{148F6ADC-05C8-4E67-8A5A-E4CEB0522592}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{148F6ADC-05C8-4E67-8A5A-E4CEB0522592}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{148F6ADC-05C8-4E67-8A5A-E4CEB0522592}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{148F6ADC-05C8-4E67-8A5A-E4CEB0522592}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44945501-ED86-4DC9-BAAB-D3CAFE6790CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44945501-ED86-4DC9-BAAB-D3CAFE6790CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44945501-ED86-4DC9-BAAB-D3CAFE6790CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44945501-ED86-4DC9-BAAB-D3CAFE6790CD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{95CF1107-2170-46DB-9534-BB1C45978445} = {1420C904-ADE1-424E-BE53-66D3764F400B}
+		{63F67089-8E8A-4EC9-9ABA-472DA8214A7F} = {1420C904-ADE1-424E-BE53-66D3764F400B}
+		{B4FADFDF-70CF-4A58-BBB7-06C7D701C87E} = {1420C904-ADE1-424E-BE53-66D3764F400B}
+		{148F6ADC-05C8-4E67-8A5A-E4CEB0522592} = {1420C904-ADE1-424E-BE53-66D3764F400B}
+		{44945501-ED86-4DC9-BAAB-D3CAFE6790CD} = {1420C904-ADE1-424E-BE53-66D3764F400B}
+	EndGlobalSection
+EndGlobal
