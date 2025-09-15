@@ -17,6 +17,21 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>WinExe</OutputType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Exclude local test DB and logs from publish output -->
+    <Content Remove="smart_transfer.db" />
+    <None Remove="smart_transfer.db" />
+    <Content Remove="logs/**" />
+    <None Remove="logs/**" />
+  </ItemGroup>
+
+  <Target Name="CleanPublishArtifacts" AfterTargets="Publish">
+    <!-- Safety: if anything leaked into publish dir, delete it -->
+    <RemoveDir Directories="$(PublishDir)logs" />
+    <Delete Files="$(PublishDir)smart_transfer.db" ContinueOnError="true" />
+  </Target>
 
 </Project>
