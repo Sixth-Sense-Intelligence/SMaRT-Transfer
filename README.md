@@ -16,78 +16,53 @@ The application is designed to run continuously in the background, automatically
 ## System Requirements
 
 - **Operating System**: Windows 10/11, Linux (Ubuntu 20.04+), or macOS 10.15+
-- **Runtime**: .NET 8.0 Runtime (automatically included in releases)
+- **Runtime**: .NET 8.0 SDK (required to build and run the application)
 - **Memory**: Minimum 512MB RAM, recommended 1GB or more
 - **Disk Space**: 100MB for application files, plus additional space for temporary files during transfers
 - **Network**: Outbound internet access for SFTP connections (typically port 22)
 
-## Installation Instructions
+## Installation and Build Instructions
 
-### Step 1: Download the Application
+### Windows (recommended for current binaries)
 
-1. Go to the [GitHub Releases page](https://github.com/Sixth-Sense-Intelligence/SMaRT-Transfer/releases)
-2. Download the latest release package for your operating system:
-   - **Windows**: `SMaRT-Transfer-windows-x64.zip`
-   - **Linux**: `SMaRT-Transfer-linux-x64.zip`
-   - **macOS**: `SMaRT-Transfer-osx-x64.zip`
+1. Go to the [GitHub Releases page](https://github.com/Sixth-Sense-Intelligence/SMaRT-Transfer/releases).
+2. Download the latest **Windows** release package: `SMaRT-Transfer-windows-x64.zip`.
+3. Create a dedicated folder for SMaRT Transfer, for example: `C:\Program Files\SMaRT-Transfer\`.
+4. Extract the ZIP file into that folder.
+5. To start the web interface manually, run `SMaRTTransfer.Web.exe` from the extracted folder (see **Running the Web executable** below).
 
-### Step 2: Extract the Package
+> **Note**: The CLI project (`SMaRTTransfer.CLI`) is the intended long‑term entry point for running SMaRT Transfer as a service, but it is **not yet feature‑complete**. For now, the recommended way to run the application is via the `SMaRTTransfer.Web` executable.
 
-1. Create a dedicated folder for SMaRT Transfer (recommended locations):
-   - **Windows**: `C:\Program Files\SMaRT-Transfer\`
-   - **Linux**: `/opt/smart-transfer/`
-   - **macOS**: `/Applications/SMaRT-Transfer/`
+### macOS and Linux – build from source
 
-2. Extract the downloaded ZIP file to your chosen folder
-3. The extracted folder should contain:
-   - `SMaRTTransfer.CLI.exe` (Windows) or `SMaRTTransfer.CLI` (Linux/macOS)
-   - Configuration files (`appsettings.json`)
-   - Required library files and dependencies
+#### 1. Install prerequisites
 
-### Step 3: Run the Application
+- Install the **.NET 8 SDK** from the official .NET download page.
+- Ensure `git` is installed.
 
-#### Windows
-1. Open Command Prompt or PowerShell as Administrator
-2. Navigate to the SMaRT Transfer folder:
-   ```cmd
-   cd "C:\Program Files\SMaRT-Transfer"
-   ```
-3. Start the application:
-   ```cmd
-   SMaRTTransfer.CLI.exe
-   ```
+#### 2. Clone the repository
 
-#### Linux
-1. Open a terminal
-2. Navigate to the SMaRT Transfer folder:
-   ```bash
-   cd /opt/smart-transfer
-   ```
-3. Make the executable file runnable (if needed):
-   ```bash
-   chmod +x SMaRTTransfer.CLI
-   ```
-4. Start the application:
-   ```bash
-   ./SMaRTTransfer.CLI
-   ```
+```bash
+git clone https://github.com/Sixth-Sense-Intelligence/SMaRT-Transfer.git
+cd SMaRT-Transfer
+```
 
-#### macOS
-1. Open Terminal
-2. Navigate to the SMaRT Transfer folder:
-   ```bash
-   cd /Applications/SMaRT-Transfer
-   ```
-3. Make the executable file runnable (if needed):
-   ```bash
-   chmod +x SMaRTTransfer.CLI
-   ```
-4. Start the application:
-   ```bash
-   ./SMaRTTransfer.CLI
-   ```
+#### 3. Build the Web project
 
-### Step 4: Access the Web Interface
+```bash
+cd src/SMaRTTransfer.Web
+dotnet build -c Release
+```
+
+#### 4. Run the Web project
+
+```bash
+dotnet run -c Release
+```
+
+By default, the application will bind to the URL configured in `appsettings.json` (typically `http://localhost:9876`) and serve both the API and the web UI.
+
+### Accessing the Web Interface
 
 Once the application is running, you'll see a message indicating the service has started. The web interface will be available at:
 
@@ -96,6 +71,10 @@ http://localhost:9876
 ```
 
 Open this URL in your web browser to access the SMaRT Transfer management interface.
+
+## Documentation
+
+- **User Guide**: See [`docs/user_guide.docx`](docs/user_guide.md) for a step‑by‑step walkthrough of configuring connections, transfer jobs, and testing transfers, including screenshots.
 
 ## Initial Configuration
 
@@ -215,6 +194,49 @@ For continuous operation, SMaRT Transfer should run as a background service. Thi
    ```bash
    sudo launchctl load /Library/LaunchDaemons/com.smarttransfer.daemon.plist
    ```
+
+## Running on Startup (Windows Task Scheduler for Web Executable)
+
+For many deployments, especially when using the current Web entry point, the simplest way to keep SMaRT Transfer running on Windows is to configure the `SMaRTTransfer.Web.exe` executable to start automatically with Windows using **Task Scheduler**.
+
+### Configure Task Scheduler for `SMaRTTransfer.Web.exe`
+
+1. **Prepare the Web executable**
+   - If using a release: ensure `SMaRTTransfer.Web.exe` resides in a permanent folder (for example, `C:\Program Files\SMaRT-Transfer\`).
+   - If building from source: run `dotnet publish -c Release -r win-x64 -p:PublishSingleFile=true` in `src/SMaRTTransfer.Web`, then copy the published output to a permanent folder.
+
+2. **Open Task Scheduler**
+   - Press **Win + R**, type `taskschd.msc`, and press **Enter**.
+
+3. **Create a new task**
+   - In the **Actions** pane, select **Create Task…**.
+   - On the **General** tab:
+     - Set **Name** to something like `SMaRT Transfer Web`.
+     - Choose **Run whether user is logged on or not**.
+     - Check **Run with highest privileges**.
+
+4. **Set an “At startup” trigger**
+   - Go to the **Triggers** tab and click **New…**.
+   - Set **Begin the task** to **At startup**.
+   - Click **OK**.
+
+5. **Configure the action**
+   - Go to the **Actions** tab and click **New…**.
+   - Set **Action** to **Start a program**.
+   - In **Program/script**, browse to and select `SMaRTTransfer.Web.exe`.
+   - Optionally set **Start in (optional)** to the folder containing `SMaRTTransfer.Web.exe`.
+   - Click **OK**.
+
+6. **Optional: Adjust conditions and settings**
+   - On the **Conditions** tab, adjust power/network conditions as needed (for example, uncheck **Start the task only if the computer is on AC power** if desired).
+   - On the **Settings** tab, enable **Allow task to be run on demand** and configure retry options (e.g. restart the task if it fails).
+
+7. **Save and test the task**
+   - Click **OK** to save the task and provide administrator credentials if prompted.
+   - Right‑click the new task and select **Run** to confirm:
+     - `SMaRTTransfer.Web.exe` starts successfully.
+     - The web UI is available at the configured URL (typically `http://localhost:9876`).
+
 
 ## Command Line Operations
 
